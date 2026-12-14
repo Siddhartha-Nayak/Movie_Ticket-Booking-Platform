@@ -2,6 +2,11 @@ import { useMemo } from 'react';
 import { formatCurrency } from '../utils/formatters';
 
 const TIER_ORDER = ['REGULAR', 'PREMIUM', 'VIP'];
+const TIER_LABELS = {
+  REGULAR: 'Regular',
+  PREMIUM: 'Premium',
+  VIP: 'VIP recliner',
+};
 
 export function SeatMap({ seats, selectedIds, onToggleSeat }) {
   const groupedByTier = useMemo(() => {
@@ -20,7 +25,7 @@ export function SeatMap({ seats, selectedIds, onToggleSeat }) {
           seats: rowSeats.sort((a, b) => a.seatNumber - b.seatNumber),
         }));
       const price = rows[0]?.seats[0]?.price || 0;
-      return { tier, price, rows };
+      return { tier, label: TIER_LABELS[tier] || tier, price, rows };
     });
   }, [seats]);
 
@@ -28,13 +33,13 @@ export function SeatMap({ seats, selectedIds, onToggleSeat }) {
     <div>
       <div className="screen-arc-wrap">
         <div className="screen-arc" />
-        <span className="screen-label">ALL EYES THIS WAY • SCREEN</span>
+        <span className="screen-label">Screen</span>
       </div>
 
-      {groupedByTier.map(({ tier, price, rows }) => (
+      {groupedByTier.map(({ tier, label, price, rows }) => (
         <div key={tier} className="seat-tier-section">
           <div className="seat-tier-header">
-            <span>{tier} TIER</span>
+            <span>{label}</span>
             <span className="mono">{formatCurrency(price)}</span>
           </div>
 
@@ -66,12 +71,10 @@ export function SeatMap({ seats, selectedIds, onToggleSeat }) {
                         className={className}
                         disabled={isUnavailable}
                         onClick={() => onToggleSeat(seat)}
-                        aria-label={`Seat ${seat.label}, ${seat.tier}, ${formatCurrency(
+                        aria-label={`Seat ${seat.label}, ${label}, ${formatCurrency(
                           seat.price
-                        )}, ${isSelected ? 'Selected' : seat.status}`}
-                        title={`${seat.label} • ${seat.tier} • ${formatCurrency(
-                          seat.price
-                        )} (${seat.status})`}
+                        )}, ${isSelected ? 'Selected' : seat.status.toLowerCase()}`}
+                        title={`${seat.label} · ${label} · ${formatCurrency(seat.price)}`}
                       >
                         {seat.seatNumber}
                       </button>
@@ -90,32 +93,33 @@ export function SeatMap({ seats, selectedIds, onToggleSeat }) {
           <span
             className="legend-dot"
             style={{
-              border: '1px solid rgba(52, 199, 123, 0.5)',
-              background: 'rgba(52, 199, 123, 0.12)',
+              border: '1px solid var(--border-strong)',
+              backgroundColor: 'var(--bg-surface)',
             }}
           />
           Available
         </span>
         <span className="legend-item">
-          <span className="legend-dot" style={{ background: 'var(--gold)' }} />
+          <span className="legend-dot" style={{ backgroundColor: 'var(--accent-solid)' }} />
           Selected
         </span>
         <span className="legend-item">
           <span
             className="legend-dot"
             style={{
-              border: '1px solid rgba(232, 159, 60, 0.55)',
-              background: 'rgba(232, 159, 60, 0.2)',
+              border: '1px dashed var(--border-strong)',
+              backgroundColor: 'var(--bg-interactive)',
             }}
           />
-          Locked (Held)
+          Held
         </span>
         <span className="legend-item">
           <span
             className="legend-dot"
             style={{
-              border: '1px solid rgba(255,255,255,0.1)',
-              background: 'rgba(255,255,255,0.06)',
+              border: '1px solid var(--border-subtle)',
+              backgroundColor: 'var(--bg-interactive)',
+              opacity: 0.4,
             }}
           />
           Booked

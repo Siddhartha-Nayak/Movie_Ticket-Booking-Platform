@@ -1,12 +1,13 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { Clapperboard, LogOut, ShieldCheck, Ticket, User } from 'lucide-react';
+import { Clapperboard, LogOut, Moon, Sun } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCity } from '../context/CityContext';
-import { IS_MOCK_API } from '../api/endpoints';
+import { useTheme } from '../context/ThemeContext';
 
 export function Navbar() {
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const { cities, selectedCityId, selectCity } = useCity();
+  const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -17,43 +18,45 @@ export function Navbar() {
   return (
     <header className="navbar">
       <div className="container navbar-inner">
-        <Link to="/" className="brand">
-          <span className="brand-mark">
-            <Clapperboard size={19} />
-          </span>
-          <span className="brand-title">CineVault</span>
-        </Link>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
+          <Link to="/" className="brand">
+            <span className="brand-mark" aria-hidden="true">
+              <Clapperboard size={15} strokeWidth={1.75} />
+            </span>
+            <span className="brand-title">CineVault</span>
+          </Link>
 
-        <nav className="nav-links" aria-label="Main navigation">
-          <NavLink
-            to="/"
-            end
-            className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
-          >
-            Now Showing
-          </NavLink>
-          {isAuthenticated && (
+          <nav className="nav-links" aria-label="Primary">
             <NavLink
-              to="/bookings"
+              to="/"
+              end
               className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
             >
-              My Bookings
+              Now showing
             </NavLink>
-          )}
-          {isAdmin && (
-            <NavLink
-              to="/admin"
-              className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
-            >
-              Admin
-            </NavLink>
-          )}
-        </nav>
+            {isAuthenticated && (
+              <NavLink
+                to="/bookings"
+                className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+              >
+                My bookings
+              </NavLink>
+            )}
+            {isAdmin && (
+              <NavLink
+                to="/admin"
+                className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+              >
+                Admin
+              </NavLink>
+            )}
+          </nav>
+        </div>
 
         <div className="nav-right">
           {cities.length > 0 && (
             <select
-              aria-label="Select City"
+              aria-label="City"
               className="city-select"
               value={selectedCityId || ''}
               onChange={(e) => selectCity(e.target.value)}
@@ -66,31 +69,36 @@ export function Navbar() {
             </select>
           )}
 
-          {IS_MOCK_API && (
-            <span className="mode-pill" title="Using built-in mock API until Spring Boot backend is connected">
-              Mock API
-            </span>
-          )}
+          <button
+            type="button"
+            className="theme-toggle"
+            onClick={toggleTheme}
+            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+          >
+            {isDark ? (
+              <Sun size={16} strokeWidth={1.5} />
+            ) : (
+              <Moon size={16} strokeWidth={1.5} />
+            )}
+          </button>
 
           {isAuthenticated ? (
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <span className="chip" style={{ padding: '6px 12px' }}>
-                {isAdmin ? <ShieldCheck size={14} color="#e2b45a" /> : <User size={14} />}
-                <span>{user.name.split(' ')[0]}</span>
+              <span style={{ fontSize: 14, color: 'var(--text-secondary)' }}>
+                {user.name.split(' ')[0]}
               </span>
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
                 onClick={handleLogout}
-                title="Sign out"
               >
-                <LogOut size={14} />
+                <LogOut size={15} strokeWidth={1.5} />
                 Sign out
               </button>
             </div>
           ) : (
-            <Link to="/auth" className="btn btn-primary btn-sm">
-              <Ticket size={14} />
+            <Link to="/auth" className="quiet-link">
               Sign in
             </Link>
           )}

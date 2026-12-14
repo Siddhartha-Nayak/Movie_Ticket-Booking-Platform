@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Clapperboard, KeyRound, UserPlus } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { IS_MOCK_API } from '../api/endpoints';
 
@@ -29,7 +28,7 @@ export function AuthPage() {
       }
       navigate(redirectTo, { replace: true });
     } catch (err) {
-      setError(err.message || 'Authentication failed.');
+      setError(err.message || 'Authentication failed');
     } finally {
       setSubmitting(false);
     }
@@ -43,38 +42,31 @@ export function AuthPage() {
   };
 
   return (
-    <main className="container page-shell" style={{ maxWidth: 520 }}>
+    <main className="container page-shell" style={{ maxWidth: 460 }}>
       <section className="surface-card" style={{ padding: 32 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-          <span className="brand-mark">
-            <Clapperboard size={18} />
-          </span>
-          <div>
-            <h1 style={{ fontFamily: 'var(--font-display)', margin: 0, fontSize: '1.6rem' }}>
-              {mode === 'login' ? 'Welcome back' : 'Create your account'}
-            </h1>
-            <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--ink-secondary)' }}>
-              {mode === 'login'
-                ? 'Sign in to hold seats, view e-tickets, or manage shows.'
-                : 'Join CineVault for instant seat locking and digital tickets.'}
-            </p>
-          </div>
-        </div>
+        <h1 className="section-title" style={{ marginBottom: 8 }}>
+          {mode === 'login' ? 'Sign in' : 'Create account'}
+        </h1>
+        <p style={{ margin: '0 0 20px', fontSize: 14, color: 'var(--ink-secondary)' }}>
+          {mode === 'login'
+            ? 'Access your held seats, tickets, and booking history.'
+            : 'Register to lock auditorium seats and receive admit passes.'}
+        </p>
 
-        <div className="pill-group" style={{ margin: '18px 0 22px' }}>
+        <div className="tab-group" style={{ marginBottom: 20 }}>
           <button
             type="button"
-            className={`filter-pill ${mode === 'login' ? 'active' : ''}`}
+            className={`tab-btn ${mode === 'login' ? 'active' : ''}`}
             onClick={() => {
               setMode('login');
               setError('');
             }}
           >
-            Sign In
+            Sign in
           </button>
           <button
             type="button"
-            className={`filter-pill ${mode === 'register' ? 'active' : ''}`}
+            className={`tab-btn ${mode === 'register' ? 'active' : ''}`}
             onClick={() => {
               setMode('register');
               setError('');
@@ -86,16 +78,16 @@ export function AuthPage() {
 
         {error && <div className="alert alert-error">{error}</div>}
 
-        <form onSubmit={handleSubmit} style={{ display: 'grid', gap: 14 }}>
+        <form onSubmit={handleSubmit} style={{ display: 'grid', gap: 16 }}>
           {mode === 'register' && (
             <div className="field">
-              <label htmlFor="auth-name">Full Name</label>
+              <label htmlFor="auth-name">Full name</label>
               <input
                 id="auth-name"
                 className="input"
                 type="text"
                 required
-                placeholder="e.g. Aarav Sharma"
+                placeholder="Aarav Sharma"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
               />
@@ -123,47 +115,46 @@ export function AuthPage() {
               type="password"
               required
               minLength={6}
-              placeholder="••••••••"
+              placeholder="Minimum 6 characters"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
           </div>
 
-          <button type="submit" className="btn btn-primary" disabled={submitting} style={{ marginTop: 6 }}>
-            {mode === 'login' ? <KeyRound size={15} /> : <UserPlus size={15} />}
+          <button type="submit" className="btn btn-primary btn-lg" disabled={submitting} style={{ marginTop: 4 }}>
             {submitting
               ? 'Please wait...'
               : mode === 'login'
-              ? 'Sign In'
-              : 'Create Account'}
+              ? 'Sign in'
+              : 'Create account'}
           </button>
         </form>
 
         {IS_MOCK_API && (
           <div
             style={{
-              marginTop: 22,
-              paddingTop: 18,
-              borderTop: '1px solid var(--border-subtle)',
+              marginTop: 24,
+              paddingTop: 20,
+              borderTop: '1px solid var(--border-hairline)',
             }}
           >
-            <div style={{ fontSize: '0.78rem', color: 'var(--ink-muted)', marginBottom: 10 }}>
-              Quick Demo Credentials (Mock API Mode):
+            <div style={{ fontSize: 12, color: 'var(--ink-muted)', marginBottom: 12 }}>
+              Demo credentials (mock API)
             </div>
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
                 onClick={() => fillDemo('customer@cinevault.com', 'customer123')}
               >
-                Fill Customer Account
+                Customer account
               </button>
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
                 onClick={() => fillDemo('admin@cinevault.com', 'admin123')}
               >
-                Fill Admin Account
+                Admin account
               </button>
             </div>
           </div>

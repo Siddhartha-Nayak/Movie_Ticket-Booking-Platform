@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Clock, Film, Search, Sparkles, Star } from 'lucide-react';
+import { ArrowRight, Film, Search } from 'lucide-react';
 import { api } from '../api/endpoints';
 import { useCity } from '../context/CityContext';
 import { formatDuration } from '../utils/formatters';
@@ -46,99 +46,66 @@ export function HomePage() {
   return (
     <main className="container page-shell">
       {featured && (
-        <section className="hero-banner">
-          <div>
-            <div className="hero-eyebrow">
-              <Sparkles size={14} />
-              Featured Premiere {selectedCity ? `• ${selectedCity.name}` : ''}
+        <section className="hero-split" aria-label="Featured screening">
+          <div className="hero-copy">
+            <div className="hero-meta-line">
+              {selectedCity ? `${selectedCity.name} · ` : ''}
+              {featured.language} · {formatDuration(featured.durationMins)} · {featured.rating}
             </div>
             <h1 className="hero-title">{featured.title}</h1>
             <p className="hero-desc">{featured.description}</p>
-            <div className="hero-meta">
-              <span className="chip chip-gold">
-                <Star size={13} /> {featured.imdbScore || '8.4'}
-              </span>
-              <span className="chip">{featured.genre}</span>
-              <span className="chip">{featured.language}</span>
-              <span className="chip">
-                <Clock size={13} /> {formatDuration(featured.durationMins)}
-              </span>
-              <span className="chip">{featured.rating}</span>
+            <div className="hero-actions">
+              <Link to={`/movies/${featured.id}`} className="btn btn-primary btn-lg">
+                Pick showtime
+              </Link>
+              <a href="#now-showing" className="btn btn-secondary btn-lg">
+                Browse all listings
+              </a>
             </div>
-            <Link to={`/movies/${featured.id}`} className="btn btn-primary">
-              Book Tickets
-            </Link>
           </div>
 
-          <div
-            className="poster-art"
-            style={{
-              background: featured.posterAccent || 'linear-gradient(155deg, #1b2845, #c58940)',
-              borderRadius: 18,
-              border: '1px solid var(--border-gold)',
-              minHeight: 240,
-            }}
-          >
-            <div className="poster-top">
-              <span className="chip chip-gold mono">{featured.rating}</span>
-              <span className="chip mono">{featured.language}</span>
-            </div>
-            <div>
-              <div style={{ fontSize: '0.78rem', color: 'var(--gold-bright)', marginBottom: 4 }}>
-                NOW IN LASER DOLBY & IMAX
-              </div>
-              <h2 className="poster-title-overlay">{featured.title}</h2>
-            </div>
+          <div className="hero-media">
+            <img
+              src="/hero-auditorium.jpg"
+              alt="Monochrome cinema auditorium interior"
+              className="hero-media-img"
+              fetchPriority="high"
+            />
           </div>
         </section>
       )}
 
-      <section>
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'baseline',
-            marginBottom: 16,
-            gap: 12,
-            flexWrap: 'wrap',
-          }}
-        >
-          <h2
-            style={{
-              fontFamily: 'var(--font-display)',
-              fontSize: '1.7rem',
-              margin: 0,
-            }}
-          >
-            Now Showing {selectedCity ? `in ${selectedCity.name}` : ''}
+      <section id="now-showing">
+        <div className="section-header">
+          <h2 className="section-title">
+            Now showing{selectedCity ? ` in ${selectedCity.name}` : ''}
           </h2>
-          <span style={{ fontSize: '0.85rem', color: 'var(--ink-muted)' }}>
-            {movies.length} title{movies.length === 1 ? '' : 's'} available
+          <span className="section-meta">
+            {movies.length} {movies.length === 1 ? 'title' : 'titles'}
           </span>
         </div>
 
         <div className="filter-bar">
           <div className="search-wrap">
-            <Search size={16} className="search-icon" />
+            <Search size={16} strokeWidth={1.5} className="search-icon" />
             <input
               type="search"
               className="input search-input"
-              placeholder="Search movies, genres, languages..."
+              placeholder="Search movies"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
           </div>
 
-          <div className="pill-group" role="group" aria-label="Filter by genre">
+          <div className="tab-group" role="group" aria-label="Filter by genre">
             {GENRES.map((g) => (
               <button
                 key={g}
                 type="button"
-                className={`filter-pill ${genre === g ? 'active' : ''}`}
+                className={`tab-btn ${genre === g ? 'active' : ''}`}
                 onClick={() => setGenre(g)}
               >
-                {g === 'ALL' ? 'All Genres' : g}
+                {g === 'ALL' ? 'All genres' : g}
               </button>
             ))}
           </div>
@@ -152,59 +119,44 @@ export function HomePage() {
           >
             {LANGUAGES.map((lang) => (
               <option key={lang} value={lang}>
-                {lang === 'ALL' ? 'All Languages' : lang}
+                {lang === 'ALL' ? 'All languages' : lang}
               </option>
             ))}
           </select>
         </div>
 
         {loading ? (
-          <p style={{ color: 'var(--ink-secondary)' }}>Loading showtimes catalog...</p>
+          <p style={{ color: 'var(--text-secondary)' }}>Loading listings...</p>
         ) : movies.length === 0 ? (
-          <div className="surface-card" style={{ padding: 36, textAlign: 'center' }}>
-            <Film size={28} color="#e2b45a" />
-            <h3 style={{ marginTop: 12 }}>No matching movies found</h3>
-            <p style={{ color: 'var(--ink-secondary)' }}>
-              Try clearing your filters or switching cities in the top bar.
+          <div className="surface-card" style={{ padding: 32, textAlign: 'center' }}>
+            <Film size={16} strokeWidth={1.5} style={{ color: 'var(--text-muted)' }} />
+            <h3 style={{ fontWeight: 500, margin: '12px 0 4px' }}>No matching movies</h3>
+            <p style={{ color: 'var(--text-secondary)', margin: 0, fontSize: 14 }}>
+              Clear your filters or switch cities in the top bar.
             </p>
           </div>
         ) : (
           <div className="movie-grid">
-            {movies.map((movie) => (
+            {movies.map((movie, idx) => (
               <Link key={movie.id} to={`/movies/${movie.id}`} className="movie-card">
-                <div
-                  className="poster-art"
-                  style={{
-                    background:
-                      movie.posterAccent || 'linear-gradient(155deg, #274060, #c58940)',
-                  }}
-                >
-                  <div className="poster-top">
-                    <span className="chip mono">{movie.rating}</span>
-                    <span className="chip chip-gold mono">
-                      <Star size={11} /> {movie.imdbScore || '8.1'}
-                    </span>
-                  </div>
-                  <h3 className="poster-title-overlay">{movie.title}</h3>
+                <div className="movie-card-top">
+                  <span className="movie-card-index">
+                    {String(idx + 1).padStart(2, '0')} · {movie.rating}
+                  </span>
+                  <span className="mono" style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                    {movie.language} · {formatDuration(movie.durationMins)}
+                  </span>
                 </div>
-                <div className="movie-card-body">
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    <span className="chip">{movie.genre}</span>
-                    <span className="chip">{movie.language}</span>
-                    <span className="chip mono">{formatDuration(movie.durationMins)}</span>
-                  </div>
-                  <p className="movie-card-desc">{movie.description}</p>
-                  <div style={{ marginTop: 'auto', paddingTop: 6 }}>
-                    <span
-                      style={{
-                        color: 'var(--gold-bright)',
-                        fontSize: '0.85rem',
-                        fontWeight: 600,
-                      }}
-                    >
-                      View Showtimes →
-                    </span>
-                  </div>
+
+                <h3 className="movie-card-title">{movie.title}</h3>
+                <p className="movie-card-desc">{movie.description}</p>
+
+                <div className="movie-card-footer">
+                  <span>{movie.genre}</span>
+                  <span className="movie-card-cta">
+                    Showtimes
+                    <ArrowRight size={15} strokeWidth={1.75} />
+                  </span>
                 </div>
               </Link>
             ))}

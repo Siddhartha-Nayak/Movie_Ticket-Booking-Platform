@@ -12,11 +12,18 @@ import { useCity } from '../context/CityContext';
 import { formatCurrency, formatShowDate, formatShowTime } from '../utils/formatters';
 
 const TABS = [
-  { id: 'overview', label: 'Overview & Bookings', icon: LayoutDashboard },
+  { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'movies', label: 'Movies', icon: Film },
-  { id: 'theaters', label: 'Theaters & Screens', icon: Building2 },
+  { id: 'theaters', label: 'Theaters', icon: Building2 },
   { id: 'shows', label: 'Shows', icon: CalendarClock },
 ];
+
+const STATUS_LABEL = {
+  CONFIRMED: 'Confirmed',
+  PENDING: 'Held',
+  CANCELLED: 'Cancelled',
+  EXPIRED: 'Expired',
+};
 
 export function AdminDashboardPage() {
   const { cities, refreshCities } = useCity();
@@ -30,7 +37,6 @@ export function AdminDashboardPage() {
   const [theaters, setTheaters] = useState([]);
   const [shows, setShows] = useState([]);
 
-  // Forms
   const [movieForm, setMovieForm] = useState({
     title: '',
     language: 'English',
@@ -68,7 +74,7 @@ export function AdminDashboardPage() {
       setTheaters(theaterList);
       setShows(showList);
     } catch (err) {
-      setError(err.message || 'Failed to load admin data.');
+      setError(err.message || 'Failed to load admin data');
     } finally {
       setLoading(false);
     }
@@ -145,7 +151,7 @@ export function AdminDashboardPage() {
     e.preventDefault();
     const targetTheaterId = Number(screenForm.theaterId || theaters[0]?.id);
     if (!targetTheaterId) {
-      setError('Create a theater first.');
+      setError('Create a theater first');
       return;
     }
     try {
@@ -155,7 +161,7 @@ export function AdminDashboardPage() {
         totalCols: Number(screenForm.totalCols),
       });
       await loadAll();
-      notify('Screen & seat layout generated.');
+      notify('Screen and seat layout generated.');
     } catch (err) {
       setError(err.message);
     }
@@ -175,7 +181,7 @@ export function AdminDashboardPage() {
         startTime: showForm.startTime.length === 16 ? `${showForm.startTime}:00` : showForm.startTime,
       });
       await loadAll();
-      notify('Show scheduled and show seats initialized.');
+      notify('Show scheduled and seats initialized.');
     } catch (err) {
       setError(err.message);
     }
@@ -197,71 +203,64 @@ export function AdminDashboardPage() {
 
   return (
     <main className="container page-shell">
-      <div style={{ marginBottom: 22 }}>
-        <span className="hero-eyebrow" style={{ marginBottom: 4 }}>
-          Admin Portal
-        </span>
-        <h1 style={{ fontFamily: 'var(--font-display)', margin: 0, fontSize: '2rem' }}>
-          Operations & Catalog Control
-        </h1>
-      </div>
-
-      <div className="pill-group" style={{ marginBottom: 22 }}>
-        {TABS.map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            type="button"
-            className={`filter-pill ${activeTab === id ? 'active' : ''}`}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
-            onClick={() => setActiveTab(id)}
-          >
-            <Icon size={15} />
-            {label}
-          </button>
-        ))}
+      <div className="section-header" style={{ marginBottom: 20 }}>
+        <h1 className="section-title">Admin operations</h1>
+        <div className="tab-group">
+          {TABS.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              className={`tab-btn ${activeTab === id ? 'active' : ''}`}
+              onClick={() => setActiveTab(id)}
+            >
+              <Icon size={16} strokeWidth={1.5} />
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {feedback && <div className="alert alert-success">{feedback}</div>}
       {error && <div className="alert alert-error">{error}</div>}
 
       {loading ? (
-        <p style={{ color: 'var(--ink-secondary)' }}>Loading admin console...</p>
+        <p style={{ color: 'var(--ink-secondary)' }}>Loading admin data...</p>
       ) : (
         <>
           {activeTab === 'overview' && (
             <section>
               <div className="kpi-grid">
                 <div className="surface-card kpi-card">
-                  <div className="kpi-label">Confirmed Revenue</div>
-                  <div className="kpi-value mono">
+                  <div className="kpi-label">Confirmed revenue</div>
+                  <div className="kpi-value kpi-value-accent mono">
                     {formatCurrency(bookingReport.summary?.totalRevenue || 0)}
                   </div>
                 </div>
                 <div className="surface-card kpi-card">
-                  <div className="kpi-label">Confirmed Bookings</div>
+                  <div className="kpi-label">Confirmed bookings</div>
                   <div className="kpi-value mono">
                     {bookingReport.summary?.confirmedBookings || 0}
                   </div>
                 </div>
                 <div className="surface-card kpi-card">
-                  <div className="kpi-label">Active Movies</div>
+                  <div className="kpi-label">Active movies</div>
                   <div className="kpi-value mono">{movies.length}</div>
                 </div>
                 <div className="surface-card kpi-card">
-                  <div className="kpi-label">Scheduled Shows</div>
+                  <div className="kpi-label">Scheduled shows</div>
                   <div className="kpi-value mono">
                     {bookingReport.summary?.activeShows || shows.length}
                   </div>
                 </div>
               </div>
 
-              <div className="surface-card" style={{ padding: 22 }}>
-                <h2 style={{ fontFamily: 'var(--font-display)', margin: '0 0 14px', fontSize: '1.3rem' }}>
-                  Recent Bookings
+              <div className="surface-card" style={{ padding: 24 }}>
+                <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 600, lineHeight: 1.15, margin: '0 0 16px', fontSize: 22 }}>
+                  Recent bookings
                 </h2>
                 {bookingReport.bookings?.length === 0 ? (
-                  <p style={{ color: 'var(--ink-secondary)', margin: 0 }}>
-                    No bookings recorded yet. Book a seat from the customer flow to see live revenue & records here.
+                  <p style={{ color: 'var(--ink-secondary)', margin: 0, fontSize: 14 }}>
+                    No bookings recorded yet. Complete a booking from the customer view to see live records here.
                   </p>
                 ) : (
                   <div className="data-table-wrap">
@@ -273,7 +272,7 @@ export function AdminDashboardPage() {
                           <th>Movie</th>
                           <th>Showtime</th>
                           <th>Seats</th>
-                          <th>Amount</th>
+                          <th style={{ textAlign: 'right' }}>Amount</th>
                           <th>Status</th>
                         </tr>
                       </thead>
@@ -284,12 +283,17 @@ export function AdminDashboardPage() {
                             <td>{b.userName}</td>
                             <td>{b.show?.movieTitle}</td>
                             <td className="mono">
-                              {formatShowDate(b.show?.startTime)} {formatShowTime(b.show?.startTime)}
+                              {formatShowDate(b.show?.startTime)}, {formatShowTime(b.show?.startTime)}
                             </td>
                             <td className="mono">{(b.seatLabels || []).join(', ')}</td>
-                            <td className="mono">{formatCurrency(b.totalAmount)}</td>
+                            <td className="mono" style={{ textAlign: 'right' }}>
+                              {formatCurrency(b.totalAmount)}
+                            </td>
                             <td>
-                              <span className={`status-badge status-${b.status}`}>{b.status}</span>
+                              <span className={`status-badge status-${b.status}`}>
+                                <span className="status-dot" />
+                                {STATUS_LABEL[b.status] || b.status}
+                              </span>
                             </td>
                           </tr>
                         ))}
@@ -302,10 +306,10 @@ export function AdminDashboardPage() {
           )}
 
           {activeTab === 'movies' && (
-            <section style={{ display: 'grid', gap: 22 }}>
-              <form className="surface-card" style={{ padding: 22 }} onSubmit={handleCreateMovie}>
-                <h2 style={{ fontFamily: 'var(--font-display)', margin: '0 0 16px', fontSize: '1.3rem' }}>
-                  Add New Movie
+            <section style={{ display: 'grid', gap: 24 }}>
+              <form className="surface-card" style={{ padding: 24 }} onSubmit={handleCreateMovie}>
+                <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 600, lineHeight: 1.15, margin: '0 0 16px', fontSize: 22 }}>
+                  Add movie
                 </h2>
                 <div className="form-grid">
                   <div className="field">
@@ -358,7 +362,7 @@ export function AdminDashboardPage() {
                     />
                   </div>
                   <div className="field">
-                    <label>Release Date</label>
+                    <label>Release date</label>
                     <input
                       className="input"
                       type="date"
@@ -369,7 +373,7 @@ export function AdminDashboardPage() {
                     />
                   </div>
                 </div>
-                <div className="field" style={{ marginTop: 14 }}>
+                <div className="field" style={{ marginTop: 16 }}>
                   <label>Synopsis</label>
                   <textarea
                     className="textarea"
@@ -381,11 +385,11 @@ export function AdminDashboardPage() {
                   />
                 </div>
                 <button type="submit" className="btn btn-primary" style={{ marginTop: 16 }}>
-                  <Plus size={15} /> Create Movie
+                  <Plus size={16} strokeWidth={1.5} /> Create movie
                 </button>
               </form>
 
-              <div className="surface-card" style={{ padding: 22 }}>
+              <div className="surface-card" style={{ padding: 24 }}>
                 <div className="data-table-wrap">
                   <table className="data-table">
                     <thead>
@@ -395,26 +399,24 @@ export function AdminDashboardPage() {
                         <th>Language</th>
                         <th>Duration</th>
                         <th>Rating</th>
-                        <th>Action</th>
+                        <th style={{ textAlign: 'right' }}>Action</th>
                       </tr>
                     </thead>
                     <tbody>
                       {movies.map((m) => (
                         <tr key={m.id}>
-                          <td>
-                            <strong>{m.title}</strong>
-                          </td>
+                          <td style={{ fontWeight: 500 }}>{m.title}</td>
                           <td>{m.genre}</td>
                           <td>{m.language}</td>
                           <td className="mono">{m.durationMins}m</td>
                           <td>{m.rating}</td>
-                          <td>
+                          <td style={{ textAlign: 'right' }}>
                             <button
                               type="button"
                               className="btn btn-danger btn-sm"
                               onClick={() => handleDeleteMovie(m.id)}
                             >
-                              <Trash2 size={14} /> Delete
+                              <Trash2 size={16} strokeWidth={1.5} /> Delete
                             </button>
                           </td>
                         </tr>
@@ -427,14 +429,16 @@ export function AdminDashboardPage() {
           )}
 
           {activeTab === 'theaters' && (
-            <section style={{ display: 'grid', gap: 22 }}>
-              <div className="form-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))' }}>
+            <section style={{ display: 'grid', gap: 24 }}>
+              <div className="form-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))' }}>
                 <form className="surface-card" style={{ padding: 20 }} onSubmit={handleCreateCity}>
-                  <h3 style={{ fontFamily: 'var(--font-display)', marginTop: 0 }}>Add City</h3>
+                  <h3 style={{ fontFamily: 'var(--font-display)', fontWeight: 600, lineHeight: 1.15, marginTop: 0, fontSize: 20 }}>
+                    Add city
+                  </h3>
                   <div style={{ display: 'grid', gap: 12 }}>
                     <input
                       className="input"
-                      placeholder="City name (e.g. Pune)"
+                      placeholder="City name"
                       required
                       value={cityForm.name}
                       onChange={(e) => setCityForm({ ...cityForm, name: e.target.value })}
@@ -446,13 +450,15 @@ export function AdminDashboardPage() {
                       onChange={(e) => setCityForm({ ...cityForm, state: e.target.value })}
                     />
                     <button type="submit" className="btn btn-primary btn-sm">
-                      <Plus size={14} /> Add City
+                      <Plus size={16} strokeWidth={1.5} /> Add city
                     </button>
                   </div>
                 </form>
 
                 <form className="surface-card" style={{ padding: 20 }} onSubmit={handleCreateTheater}>
-                  <h3 style={{ fontFamily: 'var(--font-display)', marginTop: 0 }}>Add Theater</h3>
+                  <h3 style={{ fontFamily: 'var(--font-display)', fontWeight: 600, lineHeight: 1.15, marginTop: 0, fontSize: 20 }}>
+                    Add theater
+                  </h3>
                   <div style={{ display: 'grid', gap: 12 }}>
                     <select
                       className="select"
@@ -485,13 +491,15 @@ export function AdminDashboardPage() {
                       }
                     />
                     <button type="submit" className="btn btn-primary btn-sm">
-                      <Plus size={14} /> Add Theater
+                      <Plus size={16} strokeWidth={1.5} /> Add theater
                     </button>
                   </div>
                 </form>
 
                 <form className="surface-card" style={{ padding: 20 }} onSubmit={handleCreateScreen}>
-                  <h3 style={{ fontFamily: 'var(--font-display)', marginTop: 0 }}>Add Screen & Seat Grid</h3>
+                  <h3 style={{ fontFamily: 'var(--font-display)', fontWeight: 600, lineHeight: 1.15, marginTop: 0, fontSize: 20 }}>
+                    Add screen
+                  </h3>
                   <div style={{ display: 'grid', gap: 12 }}>
                     <select
                       className="select"
@@ -515,7 +523,7 @@ export function AdminDashboardPage() {
                         setScreenForm({ ...screenForm, name: e.target.value })
                       }
                     />
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                       <input
                         className="input"
                         type="number"
@@ -540,13 +548,13 @@ export function AdminDashboardPage() {
                       />
                     </div>
                     <button type="submit" className="btn btn-primary btn-sm">
-                      <Plus size={14} /> Generate Screen
+                      <Plus size={16} strokeWidth={1.5} /> Generate screen
                     </button>
                   </div>
                 </form>
               </div>
 
-              <div className="surface-card" style={{ padding: 22 }}>
+              <div className="surface-card" style={{ padding: 24 }}>
                 <div className="data-table-wrap">
                   <table className="data-table">
                     <thead>
@@ -560,18 +568,20 @@ export function AdminDashboardPage() {
                       {theaters.map((t) => (
                         <tr key={t.id}>
                           <td>
-                            <strong>{t.name}</strong>
-                            <div style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
+                            <div style={{ fontWeight: 500 }}>{t.name}</div>
+                            <div style={{ fontSize: 12, color: 'var(--ink-muted)' }}>
                               {t.address}
                             </div>
                           </td>
                           <td>{t.cityName}</td>
                           <td>
-                            {(t.screens || []).map((s) => (
-                              <span key={s.id} className="chip" style={{ marginRight: 6 }}>
-                                {s.name} ({s.totalRows}×{s.totalCols})
-                              </span>
-                            ))}
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                              {(t.screens || []).map((s) => (
+                                <span key={s.id} className="stamp">
+                                  {s.name} ({s.totalRows}×{s.totalCols})
+                                </span>
+                              ))}
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -583,10 +593,10 @@ export function AdminDashboardPage() {
           )}
 
           {activeTab === 'shows' && (
-            <section style={{ display: 'grid', gap: 22 }}>
-              <form className="surface-card" style={{ padding: 22 }} onSubmit={handleCreateShow}>
-                <h2 style={{ fontFamily: 'var(--font-display)', margin: '0 0 16px', fontSize: '1.3rem' }}>
-                  Schedule New Show
+            <section style={{ display: 'grid', gap: 24 }}>
+              <form className="surface-card" style={{ padding: 24 }} onSubmit={handleCreateShow}>
+                <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 600, lineHeight: 1.15, margin: '0 0 16px', fontSize: 22 }}>
+                  Schedule show
                 </h2>
                 <div className="form-grid">
                   <div className="field">
@@ -604,7 +614,7 @@ export function AdminDashboardPage() {
                     </select>
                   </div>
                   <div className="field">
-                    <label>Theater & Screen</label>
+                    <label>Theater and screen</label>
                     <select
                       className="select"
                       value={showForm.screenId || allScreens[0]?.id || ''}
@@ -618,7 +628,7 @@ export function AdminDashboardPage() {
                     </select>
                   </div>
                   <div className="field">
-                    <label>Start Date & Time</label>
+                    <label>Start date and time</label>
                     <input
                       className="input"
                       type="datetime-local"
@@ -629,44 +639,42 @@ export function AdminDashboardPage() {
                   </div>
                 </div>
                 <button type="submit" className="btn btn-primary" style={{ marginTop: 16 }}>
-                  <Plus size={15} /> Schedule Show
+                  <Plus size={16} strokeWidth={1.5} /> Schedule show
                 </button>
               </form>
 
-              <div className="surface-card" style={{ padding: 22 }}>
+              <div className="surface-card" style={{ padding: 24 }}>
                 <div className="data-table-wrap">
                   <table className="data-table">
                     <thead>
                       <tr>
                         <th>Movie</th>
                         <th>Theater / Screen</th>
-                        <th>Start Time</th>
-                        <th>Availability</th>
-                        <th>Action</th>
+                        <th>Start time</th>
+                        <th style={{ textAlign: 'right' }}>Availability</th>
+                        <th style={{ textAlign: 'right' }}>Action</th>
                       </tr>
                     </thead>
                     <tbody>
                       {shows.slice(0, 25).map((sh) => (
                         <tr key={sh.id}>
+                          <td style={{ fontWeight: 500 }}>{sh.movieTitle}</td>
                           <td>
-                            <strong>{sh.movieTitle}</strong>
-                          </td>
-                          <td>
-                            {sh.theaterName} • {sh.screenName}
+                            {sh.theaterName} · {sh.screenName}
                           </td>
                           <td className="mono">
-                            {formatShowDate(sh.startTime)} {formatShowTime(sh.startTime)}
+                            {formatShowDate(sh.startTime)}, {formatShowTime(sh.startTime)}
                           </td>
-                          <td className="mono">
+                          <td className="mono" style={{ textAlign: 'right' }}>
                             {sh.availableSeats}/{sh.totalSeats}
                           </td>
-                          <td>
+                          <td style={{ textAlign: 'right' }}>
                             <button
                               type="button"
                               className="btn btn-danger btn-sm"
                               onClick={() => handleDeleteShow(sh.id)}
                             >
-                              <Trash2 size={14} /> Remove
+                              <Trash2 size={16} strokeWidth={1.5} /> Remove
                             </button>
                           </td>
                         </tr>

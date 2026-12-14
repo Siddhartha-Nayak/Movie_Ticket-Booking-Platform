@@ -1,8 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Calendar, Clock, MapPin, Ticket, XCircle } from 'lucide-react';
+import { Ticket, XCircle } from 'lucide-react';
 import { api } from '../api/endpoints';
 import { formatCurrency, formatShowDate, formatShowTime } from '../utils/formatters';
+
+const STATUS_LABEL = {
+  CONFIRMED: 'Confirmed',
+  PENDING: 'Held',
+  CANCELLED: 'Cancelled',
+  EXPIRED: 'Expired',
+};
 
 export function MyBookingsPage() {
   const [bookings, setBookings] = useState([]);
@@ -17,7 +24,7 @@ export function MyBookingsPage() {
       const list = await api.getMyBookings();
       setBookings(list);
     } catch (err) {
-      setError(err.message || 'Could not load your bookings.');
+      setError(err.message || 'Could not load bookings');
     } finally {
       setLoading(false);
     }
@@ -33,10 +40,10 @@ export function MyBookingsPage() {
     setMessage('');
     try {
       await api.cancelBooking(bookingId);
-      setMessage('Booking cancelled and seats released back to the show.');
+      setMessage('Booking cancelled and seats returned to available inventory.');
       await loadBookings();
     } catch (err) {
-      setError(err.message || 'Failed to cancel booking.');
+      setError(err.message || 'Failed to cancel booking');
     } finally {
       setCancellingId(null);
     }
@@ -44,21 +51,10 @@ export function MyBookingsPage() {
 
   return (
     <main className="container page-shell">
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'baseline',
-          marginBottom: 22,
-          flexWrap: 'wrap',
-          gap: 12,
-        }}
-      >
-        <h1 style={{ fontFamily: 'var(--font-display)', margin: 0, fontSize: '1.9rem' }}>
-          My Bookings
-        </h1>
+      <div className="section-header" style={{ marginBottom: 24 }}>
+        <h1 className="section-title">My bookings</h1>
         <Link to="/" className="btn btn-primary btn-sm">
-          Book Another Movie
+          Book another show
         </Link>
       </div>
 
@@ -66,16 +62,16 @@ export function MyBookingsPage() {
       {error && <div className="alert alert-error">{error}</div>}
 
       {loading ? (
-        <p style={{ color: 'var(--ink-secondary)' }}>Loading booking history...</p>
+        <p style={{ color: 'var(--ink-secondary)' }}>Loading bookings...</p>
       ) : bookings.length === 0 ? (
-        <div className="surface-card" style={{ padding: 40, textAlign: 'center' }}>
-          <Ticket size={30} color="#e2b45a" />
-          <h3 style={{ marginTop: 12 }}>No bookings yet</h3>
-          <p style={{ color: 'var(--ink-secondary)' }}>
-            Browse Now Showing and reserve your favorite seats.
+        <div className="surface-card" style={{ padding: 32, textAlign: 'center' }}>
+          <Ticket size={16} strokeWidth={1.5} style={{ color: 'var(--ink-muted)' }} />
+          <h3 style={{ fontWeight: 500, margin: '12px 0 4px' }}>No bookings yet</h3>
+          <p style={{ color: 'var(--ink-secondary)', margin: '0 0 16px', fontSize: 14 }}>
+            Choose a movie from Now showing to reserve seats.
           </p>
           <Link to="/" className="btn btn-primary">
-            Explore Movies
+            Browse movies
           </Link>
         </div>
       ) : (
@@ -85,7 +81,7 @@ export function MyBookingsPage() {
               key={booking.id}
               className="surface-card"
               style={{
-                padding: 22,
+                padding: 24,
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
@@ -94,50 +90,35 @@ export function MyBookingsPage() {
               }}
             >
               <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
-                  <h2 style={{ fontFamily: 'var(--font-display)', margin: 0, fontSize: '1.3rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 6 }}>
+                  <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 600, lineHeight: 1.15, margin: 0, fontSize: 22 }}>
                     {booking.show?.movieTitle}
                   </h2>
                   <span className={`status-badge status-${booking.status}`}>
-                    {booking.status}
+                    <span className="status-dot" />
+                    {STATUS_LABEL[booking.status] || booking.status}
                   </span>
                 </div>
 
-                <div
-                  style={{
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    gap: 14,
-                    fontSize: '0.86rem',
-                    color: 'var(--ink-secondary)',
-                  }}
-                >
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                    <MapPin size={14} color="#e2b45a" />
-                    {booking.show?.theaterName} ({booking.show?.screenName})
-                  </span>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                    <Calendar size={14} color="#e2b45a" />
-                    {formatShowDate(booking.show?.startTime)}
-                  </span>
-                  <span className="mono" style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: 'var(--gold-bright)' }}>
-                    <Clock size={14} />
-                    {formatShowTime(booking.show?.startTime)}
+                <div style={{ fontSize: 14, color: 'var(--ink-secondary)' }}>
+                  {booking.show?.theaterName} · {booking.show?.screenName} ·{' '}
+                  <span className="mono" style={{ color: 'var(--ink-primary)' }}>
+                    {formatShowDate(booking.show?.startTime)}, {formatShowTime(booking.show?.startTime)}
                   </span>
                 </div>
 
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 12 }}>
                   {(booking.seatLabels || []).map((label) => (
-                    <span key={label} className="chip chip-gold mono">
+                    <span key={label} className="stamp stamp-accent">
                       {label}
                     </span>
                   ))}
-                  <span className="chip mono">{booking.bookingCode}</span>
+                  <span className="stamp">{booking.bookingCode}</span>
                 </div>
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 10 }}>
-                <div className="mono" style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--gold-bright)' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 12 }}>
+                <div className="mono" style={{ fontSize: 20, fontWeight: 500, color: 'var(--ink-primary)' }}>
                   {formatCurrency(booking.totalAmount)}
                 </div>
 
@@ -148,7 +129,7 @@ export function MyBookingsPage() {
                       state={{ booking }}
                       className="btn btn-primary btn-sm"
                     >
-                      Resume Checkout
+                      Resume checkout
                     </Link>
                   )}
                   {booking.status === 'CONFIRMED' && (
@@ -157,7 +138,7 @@ export function MyBookingsPage() {
                       state={{ booking }}
                       className="btn btn-secondary btn-sm"
                     >
-                      <Ticket size={14} /> View E-Ticket
+                      <Ticket size={16} strokeWidth={1.5} /> View ticket
                     </Link>
                   )}
                   {(booking.status === 'CONFIRMED' || booking.status === 'PENDING') && (
@@ -167,7 +148,7 @@ export function MyBookingsPage() {
                       disabled={cancellingId === booking.id}
                       onClick={() => handleCancel(booking.id)}
                     >
-                      <XCircle size={14} />
+                      <XCircle size={16} strokeWidth={1.5} />
                       {cancellingId === booking.id ? 'Cancelling...' : 'Cancel'}
                     </button>
                   )}

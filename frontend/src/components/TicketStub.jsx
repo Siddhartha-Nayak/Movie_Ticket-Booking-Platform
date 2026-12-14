@@ -1,5 +1,11 @@
-import { Calendar, Clock, MapPin, Ticket } from 'lucide-react';
 import { formatCurrency, formatShowDate, formatShowTime } from '../utils/formatters';
+
+const STATUS_LABEL = {
+  CONFIRMED: 'Confirmed',
+  PENDING: 'Held',
+  CANCELLED: 'Cancelled',
+  EXPIRED: 'Expired',
+};
 
 function BarcodePattern({ code }) {
   const seed = (code || 'CINEVAULT').split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
@@ -10,15 +16,16 @@ function BarcodePattern({ code }) {
   });
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
       <div
         style={{
           display: 'flex',
           alignItems: 'center',
           gap: 2,
           padding: '8px 12px',
-          background: '#f5f0e6',
-          borderRadius: 8,
+          backgroundColor: '#FFFFFF',
+          border: '1px solid var(--border-subtle)',
+          borderRadius: 6,
         }}
       >
         {bars.map((bar, idx) => (
@@ -27,13 +34,13 @@ function BarcodePattern({ code }) {
             style={{
               display: 'inline-block',
               width: bar.width * 2,
-              height: 44,
-              background: bar.active ? '#0a0a0d' : 'transparent',
+              height: 40,
+              backgroundColor: bar.active ? '#121316' : 'transparent',
             }}
           />
         ))}
       </div>
-      <span className="mono" style={{ fontSize: '0.78rem', color: 'var(--gold-bright)' }}>
+      <span className="mono" style={{ fontSize: 12, color: 'var(--ink-secondary)' }}>
         {code}
       </span>
     </div>
@@ -51,18 +58,20 @@ export function TicketStub({ booking }) {
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'flex-start',
-            gap: 12,
-            marginBottom: 16,
+            gap: 16,
+            marginBottom: 20,
           }}
         >
           <div>
-            <span className="hero-eyebrow" style={{ marginBottom: 6 }}>
-              <Ticket size={14} /> E-Ticket Admit Pass
-            </span>
+            <div className="mono" style={{ fontSize: 12, color: 'var(--ink-muted)', marginBottom: 4 }}>
+              Admit pass
+            </div>
             <h2
               style={{
                 fontFamily: 'var(--font-display)',
-                fontSize: '1.7rem',
+                fontSize: 28,
+                fontWeight: 600,
+                lineHeight: 1.15,
                 margin: 0,
               }}
             >
@@ -70,55 +79,45 @@ export function TicketStub({ booking }) {
             </h2>
           </div>
           <span className={`status-badge status-${booking.status}`}>
-            {booking.status}
+            <span className="status-dot" />
+            {STATUS_LABEL[booking.status] || booking.status}
           </span>
         </div>
 
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
-            gap: 14,
-            marginTop: 18,
+            gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
+            gap: 16,
           }}
         >
           <div>
-            <div style={{ fontSize: '0.74rem', color: 'var(--ink-muted)', textTransform: 'uppercase' }}>
-              Theater & Screen
+            <div style={{ fontSize: 12, color: 'var(--ink-muted)', marginBottom: 4 }}>
+              Theater
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4 }}>
-              <MapPin size={14} color="#e2b45a" />
-              <strong>{show.theaterName}</strong>
-            </div>
-            <div style={{ fontSize: '0.84rem', color: 'var(--ink-secondary)', marginTop: 2 }}>
-              {show.screenName} • {show.cityName}
+            <div style={{ fontWeight: 500 }}>{show.theaterName}</div>
+            <div style={{ fontSize: 13, color: 'var(--ink-secondary)', marginTop: 2 }}>
+              {show.screenName} · {show.cityName}
             </div>
           </div>
 
           <div>
-            <div style={{ fontSize: '0.74rem', color: 'var(--ink-muted)', textTransform: 'uppercase' }}>
-              Date & Time
+            <div style={{ fontSize: 12, color: 'var(--ink-muted)', marginBottom: 4 }}>
+              Showtime
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4 }}>
-              <Calendar size={14} color="#e2b45a" />
-              <strong>{formatShowDate(show.startTime)}</strong>
-            </div>
-            <div
-              className="mono"
-              style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.86rem', color: 'var(--gold-bright)', marginTop: 2 }}
-            >
-              <Clock size={14} />
+            <div style={{ fontWeight: 500 }}>{formatShowDate(show.startTime)}</div>
+            <div className="mono" style={{ fontSize: 13, color: 'var(--accent)', marginTop: 2 }}>
               {formatShowTime(show.startTime)}
             </div>
           </div>
 
           <div>
-            <div style={{ fontSize: '0.74rem', color: 'var(--ink-muted)', textTransform: 'uppercase' }}>
+            <div style={{ fontSize: 12, color: 'var(--ink-muted)', marginBottom: 8 }}>
               Seats ({booking.seatLabels?.length || 0})
             </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
               {(booking.seatLabels || []).map((label) => (
-                <span key={label} className="chip chip-gold mono">
+                <span key={label} className="stamp stamp-accent">
                   {label}
                 </span>
               ))}
@@ -129,15 +128,15 @@ export function TicketStub({ booking }) {
 
       <div className="ticket-bottom">
         <div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--ink-muted)', textTransform: 'uppercase' }}>
-            Total Paid
+          <div style={{ fontSize: 12, color: 'var(--ink-muted)', marginBottom: 4 }}>
+            Total paid
           </div>
-          <div className="mono" style={{ fontSize: '1.4rem', fontWeight: 700, color: 'var(--gold-bright)' }}>
+          <div className="mono" style={{ fontSize: 24, fontWeight: 500, color: 'var(--ink-primary)' }}>
             {formatCurrency(booking.totalAmount)}
           </div>
           {booking.paymentRef && (
-            <div className="mono" style={{ fontSize: '0.74rem', color: 'var(--ink-muted)', marginTop: 4 }}>
-              Ref: {booking.paymentRef}
+            <div className="mono" style={{ fontSize: 12, color: 'var(--ink-muted)', marginTop: 4 }}>
+              Ref {booking.paymentRef}
             </div>
           )}
         </div>

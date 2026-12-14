@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Calendar, Clock, MapPin, Star } from 'lucide-react';
+import { ArrowLeft, MapPin } from 'lucide-react';
 import { api } from '../api/endpoints';
 import { useCity } from '../context/CityContext';
 import {
@@ -34,7 +34,7 @@ export function MovieDetailPage() {
         setShows(showsData);
       })
       .catch((err) => {
-        if (active) setError(err.message || 'Unable to load movie details.');
+        if (active) setError(err.message || 'Unable to load movie details');
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -64,7 +64,7 @@ export function MovieDetailPage() {
   if (loading) {
     return (
       <main className="container page-shell">
-        <p style={{ color: 'var(--ink-secondary)' }}>Loading movie & showtimes...</p>
+        <p style={{ color: 'var(--ink-secondary)' }}>Loading showtimes...</p>
       </main>
     );
   }
@@ -72,9 +72,9 @@ export function MovieDetailPage() {
   if (error || !movie) {
     return (
       <main className="container page-shell">
-        <div className="alert alert-error">{error || 'Movie not found.'}</div>
+        <div className="alert alert-error">{error || 'Movie not found'}</div>
         <Link to="/" className="btn btn-secondary">
-          <ArrowLeft size={16} /> Back to Now Showing
+          <ArrowLeft size={16} strokeWidth={1.5} /> Back to listings
         </Link>
       </main>
     );
@@ -82,57 +82,28 @@ export function MovieDetailPage() {
 
   return (
     <main className="container page-shell">
-      <Link
-        to="/"
-        className="btn btn-secondary btn-sm"
-        style={{ marginBottom: 20 }}
-      >
-        <ArrowLeft size={15} /> All Movies
+      <Link to="/" className="btn btn-secondary btn-sm" style={{ marginBottom: 24 }}>
+        <ArrowLeft size={16} strokeWidth={1.5} /> All movies
       </Link>
 
-      <section className="hero-banner" style={{ padding: 30, marginBottom: 28 }}>
-        <div>
-          <div className="hero-meta" style={{ marginBottom: 14 }}>
-            <span className="chip chip-gold">
-              <Star size={13} /> {movie.imdbScore || '8.2'}
-            </span>
-            <span className="chip">{movie.genre}</span>
-            <span className="chip">{movie.language}</span>
-            <span className="chip">{movie.rating}</span>
-            <span className="chip mono">
-              <Clock size={13} /> {formatDuration(movie.durationMins)}
-            </span>
-          </div>
-          <h1 className="hero-title" style={{ fontSize: 'clamp(1.8rem, 3.4vw, 2.6rem)' }}>
-            {movie.title}
-          </h1>
-          <p className="hero-desc" style={{ marginBottom: 0 }}>
-            {movie.description}
-          </p>
+      <section className="surface-card" style={{ padding: 32, marginBottom: 32 }}>
+        <div className="mono" style={{ fontSize: 12, color: 'var(--ink-muted)', marginBottom: 12 }}>
+          {movie.genre} · {movie.language} · {formatDuration(movie.durationMins)} · {movie.rating} · Release {movie.releaseDate}
         </div>
-
-        <div
-          className="poster-art"
-          style={{
-            background: movie.posterAccent || 'linear-gradient(155deg, #274060, #c58940)',
-            borderRadius: 16,
-            border: '1px solid var(--border-gold)',
-            minHeight: 200,
-          }}
-        >
-          <span className="chip chip-gold mono" style={{ alignSelf: 'flex-start' }}>
-            Release: {movie.releaseDate}
-          </span>
-          <h2 className="poster-title-overlay">{movie.title}</h2>
-        </div>
+        <h1 className="section-title" style={{ fontSize: 'clamp(28px, 3.6vw, 40px)', marginBottom: 12 }}>
+          {movie.title}
+        </h1>
+        <p style={{ color: 'var(--ink-secondary)', margin: 0, maxWidth: '62ch', lineHeight: 1.6 }}>
+          {movie.description}
+        </p>
       </section>
 
       <section>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
-          <Calendar size={18} color="#e2b45a" />
-          <h2 style={{ fontFamily: 'var(--font-display)', margin: 0, fontSize: '1.45rem' }}>
-            Showtimes {selectedCity ? `in ${selectedCity.name}` : ''}
+        <div className="section-header">
+          <h2 className="section-title" style={{ fontSize: 24 }}>
+            Showtimes{selectedCity ? ` in ${selectedCity.name}` : ''}
           </h2>
+          <span className="section-meta">{shows.length} screenings</span>
         </div>
 
         <div className="date-strip" role="tablist" aria-label="Select date">
@@ -145,8 +116,17 @@ export function MovieDetailPage() {
               className={`date-btn ${selectedDate === d.value ? 'active' : ''}`}
               onClick={() => setSelectedDate(d.value)}
             >
-              <div style={{ fontSize: '0.75rem', opacity: 0.8 }}>{d.weekday}</div>
-              <div className="mono" style={{ fontSize: '1.15rem', fontWeight: 700 }}>
+              <div style={{ fontSize: 12, color: 'var(--ink-muted)', marginBottom: 2 }}>
+                {d.weekday}
+              </div>
+              <div
+                className="mono"
+                style={{
+                  fontSize: 15,
+                  fontWeight: 500,
+                  color: selectedDate === d.value ? 'var(--accent)' : 'var(--ink-primary)',
+                }}
+              >
                 {d.dayNum} {d.month}
               </div>
             </button>
@@ -154,7 +134,7 @@ export function MovieDetailPage() {
         </div>
 
         {showsByTheater.length === 0 ? (
-          <div className="surface-card" style={{ padding: 28 }}>
+          <div className="surface-card" style={{ padding: 24 }}>
             <p style={{ margin: 0, color: 'var(--ink-secondary)' }}>
               No shows scheduled for this date in {selectedCity?.name || 'the selected city'}. Try another date or switch city.
             </p>
@@ -163,10 +143,12 @@ export function MovieDetailPage() {
           showsByTheater.map((group) => (
             <div key={group.theaterName} className="surface-card theater-group">
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
-                <MapPin size={18} color="#e2b45a" style={{ marginTop: 2 }} />
+                <MapPin size={16} strokeWidth={1.5} style={{ color: 'var(--ink-muted)', marginTop: 4 }} />
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '1.08rem' }}>{group.theaterName}</h3>
-                  <div style={{ fontSize: '0.84rem', color: 'var(--ink-muted)', marginTop: 2 }}>
+                  <h3 style={{ margin: 0, fontSize: 16, fontWeight: 500 }}>
+                    {group.theaterName}
+                  </h3>
+                  <div style={{ fontSize: 13, color: 'var(--ink-muted)', marginTop: 2 }}>
                     {group.theaterAddress}
                   </div>
                 </div>
@@ -179,14 +161,14 @@ export function MovieDetailPage() {
                     to={`/shows/${show.id}/seats`}
                     className="showtime-pill"
                   >
-                    <span className="mono" style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--gold-bright)' }}>
+                    <span className="mono" style={{ fontSize: 15, fontWeight: 500, color: 'var(--ink-primary)' }}>
                       {formatShowTime(show.startTime)}
                     </span>
-                    <span style={{ fontSize: '0.76rem', color: 'var(--ink-secondary)' }}>
+                    <span style={{ fontSize: 12, color: 'var(--ink-secondary)' }}>
                       {show.screenName}
                     </span>
-                    <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--emerald)' }}>
-                      {show.availableSeats} seats left
+                    <span className="mono" style={{ fontSize: 12, color: 'var(--positive)' }}>
+                      {show.availableSeats} open
                     </span>
                   </Link>
                 ))}

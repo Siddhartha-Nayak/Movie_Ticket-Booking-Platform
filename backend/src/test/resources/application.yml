@@ -1,0 +1,25 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:cinevault_test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        format_sql: false
+  flyway:
+    enabled: false
+
+app:
+  jwt:
+    secret: Y2luZXZhdWx0LXN1cGVyLXNlY3JldC1qd3Qta2V5LWZvci1sb2NhbC1kZXYtMjU2LWJpdHM=
+    access-expiration-ms: 900000
+    refresh-expiration-ms: 604800000
+  booking:
+    hold-duration-minutes: 7
+    max-seats-per-booking: 8
+  cors:
+    allowed-origins: http://localhost:5173
